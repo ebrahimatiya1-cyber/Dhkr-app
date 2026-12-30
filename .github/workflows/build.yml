@@ -18,6 +18,11 @@ jobs:
           channel: 'stable'
       - run: flutter create --platforms=android --project-name dhkr_app .
       - run: flutter pub get
+      - run: |
+          if [ -f android/settings.gradle ]; then
+            sed -i 's/org.jetbrains.kotlin.android" version "[^"]*"/org.jetbrains.kotlin.android" version "1.9.24"/g' android/settings.gradle
+            sed -i 's/kotlin_version = '\''[^'\'']*'\''/kotlin_version = '\''1.9.24'\''/g' android/settings.gradle
+          fi
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
