@@ -8,23 +8,56 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-      - run: flutter create --platforms=android --project-name dhkr_app .
-      - run: flutter pub get
-      - run: |
-          if [ -f android/settings.gradle ]; then
-            sed -i 's/org.jetbrains.kotlin.android" version "[^"]*"/org.jetbrains.kotlin.android" version "1.9.24"/g' android/settings.gradle
-            sed -i 's/kotlin_version = '\''[^'\'']*'\''/kotlin_version = '\''1.9.24'\''/g' android/settings.gradle
-          fi
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+
+      - name: Scaffold Android project
+        run: flutter create --platforms=android --project-name dhkr_app .
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Fix Kotlin version in settings.gradle
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          import re
+
+          p = Path("android/settings.gradle")
+          if p.exists():
+              text = p.read_text(encoding="utf-8")
+              text = re.sub(
+                  r'(org\.jetbrains\.kotlin\.android["\']?\s+version\s+["\'])[^"\']+(["\'])',
+                  r'\g<1>2.0.21\2',
+                  text,
+              )
+              text = re.sub(
+                  r'(kotlin_version\s*=\s*["\'])[^"\']+(["\'])',
+                  r'\g<1>2.0.21\2',
+                  text,
+              )
+              p.write_text(text, encoding="utf-8")
+              print("=== settings.gradle (kotlin lines) ===")
+              for line in text.splitlines():
+                  if "kotlin" in line or "plugins" in line:
+                      print(line)
+          else:
+              print("android/settings.gradle not found")
+          EOF
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: dhikr-apk
           path: build/app/outputs/flutter-apk/app-release.apk
