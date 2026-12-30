@@ -4,7 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:vibration/vibration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syncfusion_flutter_pdfviewer/syncfusion_flutter_pdfviewer.dart';
+
 
 final FlutterLocalNotificationsPlugin notificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -441,7 +441,8 @@ class AthkarScreen extends StatefulWidget {
 }
 
 class _AthkarScreenState extends State<AthkarScreen> {
-  final List> athkar = [
+      final List<dynamic> athkar = [ 
+
     {'text': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', 'target': 1},
     {'text': 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'target': 3},
     {'text': 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'target': 3},
@@ -515,7 +516,16 @@ class PdfReaderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: SfPdfViewer.asset(assetPath),
+              body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'الملف المرفق: $assetPath\n\nعارض PDF متوقف مؤقتاً لإتمام البناء.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+
     );
   }
 }
