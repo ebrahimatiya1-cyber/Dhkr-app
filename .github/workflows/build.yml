@@ -25,8 +25,7 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-            - name: Fix Kotlin version in settings.gradle
-
+      - name: Fix Kotlin version in Gradle files
         run: |
           python3 - <<'EOF'
           from pathlib import Path
@@ -38,17 +37,17 @@ jobs:
                   continue
               text = p.read_text(encoding="utf-8")
               updated = re.sub(
-                  r'(org\.jetbrains\.kotlin\.android["\']?\s*(?:version)?\s*["\']?)[^"\'\s]+',
-                  r'\g<1>2.0.21',
+                  r'(id\s+["\']org\.jetbrains\.kotlin\.android["\']\s+version\s+["\'])[^"\']+(["\'])',
+                  r'\g<1>2.0.21\2',
                   text,
               )
               updated = re.sub(
-                  r'(kotlin_version\s*=\s*["\'])[^"\']+(["\'])',
-                  r'\g<1>2.0.21\2',
+                  r'(org\.jetbrains\.kotlin\.android["\']?\s*(?:version)?\s*["\']?)[^"\'\s]+',
+                  r'\g<1>2.0.21',
                   updated,
               )
               updated = re.sub(
-                  r'(id\s+["\']org\.jetbrains\.kotlin\.android["\']\s+version\s+["\'])[^"\']+(["\'])',
+                  r'(kotlin_version\s*=\s*["\'])[^"\']+(["\'])',
                   r'\g<1>2.0.21\2',
                   updated,
               )
@@ -57,33 +56,6 @@ jobs:
               for line in updated.splitlines():
                   if any(k in line.lower() for k in ["kotlin", "agp", "android.application", "plugins"]):
                       print(line)
-          EOF
-
-        run: |
-          python3 - <<'EOF'
-          from pathlib import Path
-          import re
-
-          p = Path("android/settings.gradle")
-          if p.exists():
-              text = p.read_text(encoding="utf-8")
-              text = re.sub(
-                  r'(org\.jetbrains\.kotlin\.android["\']?\s+version\s+["\'])[^"\']+(["\'])',
-                  r'\g<1>2.0.21\2',
-                  text,
-              )
-              text = re.sub(
-                  r'(kotlin_version\s*=\s*["\'])[^"\']+(["\'])',
-                  r'\g<1>2.0.21\2',
-                  text,
-              )
-              p.write_text(text, encoding="utf-8")
-              print("=== settings.gradle (kotlin lines) ===")
-              for line in text.splitlines():
-                  if "kotlin" in line or "plugins" in line:
-                      print(line)
-          else:
-              print("android/settings.gradle not found")
           EOF
 
       - name: Build release APK
