@@ -25,7 +25,8 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name:       - name: Fix Kotlin version in settings.gradle
+            - name: Fix Kotlin version in settings.gradle
+
         run: |
           python3 - <<'EOF'
           from pathlib import Path
